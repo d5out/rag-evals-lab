@@ -1,0 +1,31 @@
+run_name: hybrid-es
+description: "Backend parity: 800-token chunks, RRF hybrid Elasticsearch retrieval, top-5."
+
+chunking:
+  strategy: fixed
+  chunk_size: 800
+  chunk_overlap: 100
+
+embedding:
+  provider: local
+  model: BAAI/bge-small-en-v1.5
+
+retrieval:
+  backend: elastic
+  mode: hybrid
+  top_k: 5
+  rrf_k: 60
+  es_index: rag_evals_chunks
+
+generator:
+  provider: anthropic
+  model: claude-sonnet-4-20250514
+  temperature: 0.0
+  max_tokens: 512
+  prompt_template: answer_v1.md
+
+judge:
+  provider: openai
+  model: gpt-4o-mini
+  temperature: 0.0
+  max_tokens: 512

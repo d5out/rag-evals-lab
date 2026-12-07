@@ -1,0 +1,54 @@
+name: Manual Eval
+
+on:
+  workflow_dispatch:
+    inputs:
+      config:
+        description: "Config file to run"
+        required: true
+        default: "configs/hybrid.yaml"
+      baseline_run:
+        description: "Baseline run ID for regression gate"
+        required: true
+        default: "baseline"
+      max_cost:
+        description: "Spending cap in USD"
+        required: true
+        default: "5.0"
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package with providers and embeddings
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[embeddings,providers]"
+
+      - name: Run smoke evaluation
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          rag-evals run --config "${{ inputs.config }}" --smoke --max-cost "${{ inputs.max_cost }}" --run-id "ci-smoke"
+
+      - name: Generate report
+        run: |
+          rag-evals report --run "ci-smoke"
+
+      - name: Run regression gate
+        run: |
+          rag-evals gate --run "ci-smoke" --baseline "${{ inputs.baseline_run }}"
+
+      - name: Upload evaluation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report-ci-smoke
+          path: results/ci-smoke/

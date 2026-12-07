@@ -1,0 +1,7 @@
+# Regression gate thresholds.
+# A candidate run fails the gate if any metric drops by more than the allowed delta
+# compared to the baseline run.
+max_drop:
+  correctness_pct: 3.0       # percentage points (e.g. 80.0 -> 76.5 fails)
+  faithfulness: 0.03         # 0-1 scale (e.g. 0.90 -> 0.86 fails)
+  refusal_accuracy_pct: 5.0  # percentage points

@@ -1,0 +1,30 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Local caches and indexes
+.cache/
+.index/
+
+# Results: ignore all runs by default; curated runs can be force-added or unignored
+results/*
+!results/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
